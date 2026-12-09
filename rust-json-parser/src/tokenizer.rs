@@ -12,11 +12,30 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                 chars.next();
                 tokens.push(Token::RightBrace);
             }
+            '"' => {
+                chars.next(); // consume the opening quote
+                // owned and growable string type
+                let mut tokenized_string = String::new();
+                while let Some(&next_char) = chars.peek() {
+                    println!("{:?}", next_char);
+                    if next_char == '"' {
+                        break;
+                    } else {
+                        tokenized_string.push(next_char);
+                        println!("{:?}", tokenized_string);
+                    }
+                    chars.next();
+                }
+                println!("tokenized_string:{}", tokenized_string);
+                tokens.push(Token::TokenizedString(tokenized_string));
+                chars.next();
+            }
             _ => {
                 chars.next(); // skip other characters for now
             }
         }
     }
+    println!("{:?}", tokens);
     tokens
 }
 
@@ -24,7 +43,7 @@ pub fn tokenize(input: &str) -> Vec<Token> {
 pub enum Token {
     LeftBrace,
     RightBrace,
-    String(String),
+    TokenizedString(String),
     Number(f64),
     // ...
 }
@@ -41,5 +60,19 @@ mod tests {
         assert_eq!(tokens.len(), 2);
         assert_eq!(tokens[0], Token::LeftBrace);
         assert_eq!(tokens[1], Token::RightBrace);
+    }
+    #[test]
+    fn test_simple_string() {
+        let tokens = tokenize(r#""hello""#);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::TokenizedString("hello".to_string()));
+    }
+
+    #[test]
+    fn test_tokenize_string() {
+        let tokens = tokenize(r#""hello world""#);
+
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::TokenizedString("hello world".to_string()));
     }
 }
