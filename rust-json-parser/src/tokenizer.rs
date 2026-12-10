@@ -67,12 +67,29 @@ mod tests {
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedString("hello".to_string()));
     }
-
     #[test]
     fn test_tokenize_string() {
         let tokens = tokenize(r#""hello world""#);
 
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedString("hello world".to_string()));
+    }
+    #[test]
+    fn test_tokenize_double_string() {
+        let tokens = tokenize(r#""hello" "world""#);
+
+        assert_eq!(tokens.len(), 2);
+        assert_eq!(tokens[0], Token::TokenizedString("hello".to_string()));
+        assert_eq!(tokens[1], Token::TokenizedString("world".to_string()));
+    }
+    #[test]
+    fn test_tokenize_json_string() {
+        let tokens = tokenize(r#"{"hello": "world"}"#);
+
+        assert_eq!(tokens.len(), 4);
+        assert_eq!(tokens[0], Token::LeftBrace);
+        assert_eq!(tokens[1], Token::TokenizedString("hello".to_string()));
+        assert_eq!(tokens[2], Token::TokenizedString("world".to_string()));
+        assert_eq!(tokens[3], Token::RightBrace);
     }
 }
