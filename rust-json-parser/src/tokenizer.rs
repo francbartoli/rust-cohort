@@ -35,7 +35,7 @@ pub fn tokenize(input: &str) -> Vec<Token> {
             }
         }
     }
-    println!("{:?}", tokens);
+    println!("tokens are: {:?}", tokens);
     tokens
 }
 
@@ -91,5 +91,44 @@ mod tests {
         assert_eq!(tokens[1], Token::TokenizedString("hello".to_string()));
         assert_eq!(tokens[2], Token::TokenizedString("world".to_string()));
         assert_eq!(tokens[3], Token::RightBrace);
+    }
+    #[test]
+    fn test_empty_string() {
+        // Outer boundary: adjacent quotes with no inner content
+        let tokens = tokenize(r#""""#);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::TokenizedString("".to_string()));
+    }
+    #[test]
+    fn test_string_containing_json_special_chars() {
+        // Inner handling: JSON delimiters inside strings don't break tokenization
+        let tokens = tokenize(r#""{key: value}""#);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(
+            tokens[0],
+            Token::TokenizedString("{key: value}".to_string())
+        );
+    }
+
+    #[test]
+    fn test_string_with_keyword_like_content() {
+        // Inner handling: "true", "false", "null" inside strings stay as string content
+        let tokens = tokenize(r#""not true or false""#);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(
+            tokens[0],
+            Token::TokenizedString("not true or false".to_string())
+        );
+    }
+
+    #[test]
+    fn test_string_with_number_like_content() {
+        // Inner handling: numeric content inside strings doesn't become Number tokens
+        let tokens = tokenize(r#""phone: 555-1234""#);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(
+            tokens[0],
+            Token::TokenizedString("phone: 555-1234".to_string())
+        );
     }
 }
