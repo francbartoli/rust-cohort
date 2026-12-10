@@ -18,11 +18,14 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                 let mut tokenized_string = String::new();
                 while let Some(&next_char) = chars.peek() {
                     println!("{:?}", next_char);
-                    if next_char == '"' {
-                        break;
-                    } else {
-                        tokenized_string.push(next_char);
-                        println!("{:?}", tokenized_string);
+                    match next_char {
+                        '"' => {
+                            break;
+                        }
+                        _ => {
+                            tokenized_string.push(next_char);
+                            println!("{:?}", tokenized_string);
+                        }
                     }
                     chars.next();
                 }
@@ -61,12 +64,14 @@ mod tests {
         assert_eq!(tokens[0], Token::LeftBrace);
         assert_eq!(tokens[1], Token::RightBrace);
     }
+
     #[test]
     fn test_simple_string() {
         let tokens = tokenize(r#""hello""#);
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedString("hello".to_string()));
     }
+
     #[test]
     fn test_tokenize_string() {
         let tokens = tokenize(r#""hello world""#);
@@ -74,6 +79,7 @@ mod tests {
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedString("hello world".to_string()));
     }
+
     #[test]
     fn test_tokenize_double_string() {
         let tokens = tokenize(r#""hello" "world""#);
@@ -82,6 +88,7 @@ mod tests {
         assert_eq!(tokens[0], Token::TokenizedString("hello".to_string()));
         assert_eq!(tokens[1], Token::TokenizedString("world".to_string()));
     }
+
     #[test]
     fn test_tokenize_json_string() {
         let tokens = tokenize(r#"{"hello": "world"}"#);
@@ -92,6 +99,7 @@ mod tests {
         assert_eq!(tokens[2], Token::TokenizedString("world".to_string()));
         assert_eq!(tokens[3], Token::RightBrace);
     }
+
     #[test]
     fn test_empty_string() {
         // Outer boundary: adjacent quotes with no inner content
@@ -99,6 +107,7 @@ mod tests {
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedString("".to_string()));
     }
+
     #[test]
     fn test_string_containing_json_special_chars() {
         // Inner handling: JSON delimiters inside strings don't break tokenization
@@ -130,5 +139,12 @@ mod tests {
             tokens[0],
             Token::TokenizedString("phone: 555-1234".to_string())
         );
+    }
+
+    #[test]
+    fn test_number() {
+        let tokens = tokenize("42");
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::Number(42.0));
     }
 }
