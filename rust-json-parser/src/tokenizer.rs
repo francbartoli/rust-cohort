@@ -38,9 +38,9 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                 number_as_string.push(ch);
                 chars.next();
                 while let Some(&next_char) = chars.peek() {
-                    println!("{:?}", next_char);
+                    println!("next char:{:?}", next_char);
                     match next_char {
-                        '0'..='9' => {
+                        '0'..='9' | '.' => {
                             number_as_string.push(next_char);
                             chars.next();
                         }
@@ -48,12 +48,10 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                             break;
                         }
                     }
-                    chars.next();
                 }
                 println!("number to tokenize:{}", number_as_string);
                 let tokenized_number: f64 = number_as_string.parse().unwrap();
                 tokens.push(Token::TokenizedNumber(tokenized_number));
-                chars.next();
             }
             _ => {
                 chars.next(); // skip other characters for now
@@ -168,5 +166,27 @@ mod tests {
         let tokens = tokenize("42");
         assert_eq!(tokens.len(), 1);
         assert_eq!(tokens[0], Token::TokenizedNumber(42.0));
+    }
+
+    #[test]
+    fn test_negative_number() {
+        let tokens = tokenize("-42");
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::TokenizedNumber(-42.0));
+    }
+
+    #[test]
+    fn test_decimal_number() {
+        let tokens = tokenize("0.5");
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0], Token::TokenizedNumber(0.5));
+    }
+
+    #[test]
+    fn test_leading_decimal_not_a_number() {
+        // .5 is invalid JSON - numbers must have leading digit (0.5 is valid)
+        let tokens = tokenize(".5");
+        // Should NOT be interpreted as 0.5
+        assert!(!tokens.contains(&Token::TokenizedNumber(0.5)));
     }
 }
