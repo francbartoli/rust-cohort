@@ -53,6 +53,26 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                 let tokenized_number: f64 = number_as_string.parse().unwrap();
                 tokens.push(Token::TokenizedNumber(tokenized_number));
             }
+            'f' | 't' | 'n' => {
+                let mut boolean_as_string = String::new();
+                boolean_as_string.push(ch);
+                chars.next();
+                while let Some(&next_char) = chars.peek() {
+                    println!("next char:{:?}", next_char);
+                    if next_char.is_alphabetic() {
+                        boolean_as_string.push(next_char);
+                        chars.next();
+                    } else {
+                        break;
+                    }
+                }
+                match boolean_as_string.as_str() {
+                    "true" => tokens.push(Token::Boolean(true)),
+                    "false" => tokens.push(Token::Boolean(false)),
+                    "null" => tokens.push(Token::Null),
+                    _ => println!("Not a valid string {}", boolean_as_string),
+                }
+            }
             _ => {
                 chars.next(); // skip other characters for now
             }
@@ -68,7 +88,8 @@ pub enum Token {
     RightBrace,
     TokenizedString(String),
     TokenizedNumber(f64),
-    // ...
+    Boolean(bool),
+    Null,
 }
 
 #[cfg(test)]
@@ -188,5 +209,14 @@ mod tests {
         let tokens = tokenize(".5");
         // Should NOT be interpreted as 0.5
         assert!(!tokens.contains(&Token::TokenizedNumber(0.5)));
+    }
+
+    #[test]
+    fn test_boolean_and_null() {
+        let tokens = tokenize("true false null");
+        assert_eq!(tokens.len(), 3);
+        assert_eq!(tokens[0], Token::Boolean(true));
+        assert_eq!(tokens[1], Token::Boolean(false));
+        assert_eq!(tokens[2], Token::Null);
     }
 }
