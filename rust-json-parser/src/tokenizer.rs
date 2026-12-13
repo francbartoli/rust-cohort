@@ -33,6 +33,28 @@ pub fn tokenize(input: &str) -> Vec<Token> {
                 tokens.push(Token::TokenizedString(tokenized_string));
                 chars.next();
             }
+            '0'..='9' | '-' => {
+                let mut number_as_string = String::new();
+                number_as_string.push(ch);
+                chars.next();
+                while let Some(&next_char) = chars.peek() {
+                    println!("{:?}", next_char);
+                    match next_char {
+                        '0'..='9' => {
+                            number_as_string.push(next_char);
+                            chars.next();
+                        }
+                        _ => {
+                            break;
+                        }
+                    }
+                    chars.next();
+                }
+                println!("number to tokenize:{}", number_as_string);
+                let tokenized_number: f64 = number_as_string.parse().unwrap();
+                tokens.push(Token::TokenizedNumber(tokenized_number));
+                chars.next();
+            }
             _ => {
                 chars.next(); // skip other characters for now
             }
@@ -47,7 +69,7 @@ pub enum Token {
     LeftBrace,
     RightBrace,
     TokenizedString(String),
-    Number(f64),
+    TokenizedNumber(f64),
     // ...
 }
 
@@ -145,6 +167,6 @@ mod tests {
     fn test_number() {
         let tokens = tokenize("42");
         assert_eq!(tokens.len(), 1);
-        assert_eq!(tokens[0], Token::Number(42.0));
+        assert_eq!(tokens[0], Token::TokenizedNumber(42.0));
     }
 }
